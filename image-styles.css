@@ -1,0 +1,358 @@
+/* ============================================ */
+/* IMAGE GALLERY STYLES - النسخة المصححة */
+/* ============================================ */
+
+/* Overlay المعرض */
+.image-gallery-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-gallery-container {
+    width: 90%;
+    max-width: 1200px;
+    max-height: 90vh;
+    background: var(--card-bg, #1e1e2f);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border-light, rgba(255,255,255,0.1));
+}
+
+.image-gallery-content {
+    position: relative;
+    padding: 1.5rem;
+}
+
+.image-gallery-close {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    width: 36px;
+    height: 36px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.2s;
+}
+
+.image-gallery-close:hover {
+    background: rgba(239, 68, 68, 0.8);
+    transform: rotate(90deg);
+}
+
+.image-gallery-close i {
+    color: white;
+    font-size: 1.2rem;
+}
+
+/* Header المعرض */
+.image-gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-light, rgba(255,255,255,0.1));
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.image-gallery-header h4 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-primary, #fff);
+    margin: 0;
+}
+
+.image-upload-buttons {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* شبكة الصور */
+.image-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    max-height: 65vh;
+    overflow-y: auto;
+    padding: 0.25rem;
+}
+
+/* عنصر الصورة */
+.image-gallery-item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.image-gallery-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+.image-gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.image-gallery-item:hover img {
+    transform: scale(1.05);
+}
+
+/* Overlay على الصورة */
+.image-gallery-item-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.image-gallery-item:hover .image-gallery-item-overlay {
+    opacity: 1;
+}
+
+.image-info {
+    font-size: 0.7rem;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.image-date {
+    opacity: 0.9;
+}
+
+.image-uploader {
+    opacity: 0.7;
+    font-size: 0.65rem;
+}
+
+/* زر حذف الصورة */
+.image-delete-btn {
+    background: rgba(239, 68, 68, 0.9);
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.image-delete-btn:hover {
+    background: #ef4444;
+    transform: scale(1.1);
+}
+
+.image-delete-btn i {
+    color: white;
+    font-size: 0.8rem;
+}
+
+/* حالة عدم وجود صور */
+.image-gallery-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary, #94a3b8);
+}
+
+.image-gallery-empty i {
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+.image-gallery-empty p {
+    margin-bottom: 1rem;
+}
+
+/* خيارات الرفع المنبثقة */
+.upload-options-popup {
+    background: var(--card-bg, #1e1e2f);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-light, rgba(255,255,255,0.1));
+    min-width: 180px;
+    z-index: 10001;
+}
+
+.upload-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.upload-option:hover {
+    background: rgba(99, 102, 241, 0.2);
+}
+
+.upload-option i {
+    width: 20px;
+    color: var(--primary, #6366f1);
+}
+
+.upload-option span {
+    color: var(--text-primary, #fff);
+    font-size: 0.9rem;
+}
+
+/* Thumbnail صغير في بطاقة الجهاز */
+.device-image-thumbnail-wrapper {
+    margin-left: auto;
+}
+
+.device-image-thumbnail {
+    width: 36px;
+    height: 36px;
+    background: rgba(99, 102, 241, 0.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.device-image-thumbnail:hover {
+    background: rgba(99, 102, 241, 0.3);
+    transform: scale(1.05);
+}
+
+.device-image-thumbnail i {
+    color: var(--primary, #6366f1);
+    font-size: 1rem;
+}
+
+.device-image-thumbnail.empty i {
+    color: var(--text-secondary, #94a3b8);
+}
+
+.device-image-thumbnail.loading i {
+    color: var(--primary, #6366f1);
+}
+
+.device-image-thumbnail .image-count {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: var(--primary, #6366f1);
+    color: white;
+    font-size: 0.65rem;
+    padding: 2px 5px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+/* عرض الصورة بحجم كامل */
+.image-fullview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 20000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.image-fullview-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+}
+
+.image-fullview-content img {
+    max-width: 100%;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.image-fullview-close {
+    position: absolute;
+    top: -50px;
+    right: 0;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.image-fullview-close:hover {
+    background: rgba(239, 68, 68, 0.8);
+    transform: rotate(90deg);
+}
+
+.image-fullview-close i {
+    color: white;
+    font-size: 1.2rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .image-gallery-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    
+    .image-gallery-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .upload-options-popup {
+        min-width: 150px;
+    }
+}
+
+/* أزرار التحكم في بطاقة الجهاز */
+.device-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}

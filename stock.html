@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>نظام إدارة المخزون - قطع الغيار والأجهزة</title>
+    
+    <!-- Fonts and Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            
+            --background: var(--gray-50);
+            --surface: #ffffff;
+            --surface-hover: var(--gray-100);
+            
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-700);
+            --text-muted: var(--gray-500);
+            
+            --border-light: var(--gray-200);
+            --border-color: var(--gray-300);
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-full: 9999px;
+            
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.375rem;
+            --font-size-2xl: 1.75rem;
+            --font-size-3xl: 2.25rem;
+        }
+
+        [data-theme="dark"] {
+            --background: var(--gray-900);
+            --surface: var(--gray-800);
+            --surface-hover: var(--gray-700);
+            --text-primary: var(--gray-50);
+            --text-secondary: var(--gray-300);
+            --text-muted: var(--gray-400);
+            --border-light: var(--gray-700);
+            --border-color: var(--gray-600);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color var(--transition-base);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .header {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .logo-text h1 {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo-text p {
+            font-size: var(--font-size-xs);
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            font-size: var(--font-size-sm);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-light);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: var(--font-size-xs);
+        }
+
+        .btn-icon {
+            padding: 0.625rem;
+            border-radius: var(--radius-md);
+        }
+
+        .theme-toggle {
+            background: var(--surface-hover);
+            border: none;
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-info h4 {
+            font-size: var(--font-size-xs);
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-number {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border-radius: var(--radius-md);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-section {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.875rem 2.5rem 0.875rem 1rem;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            color: var(--text-primary);
+            font-family: 'Cairo', sans-serif;
+            font-size: var(--font-size-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            background: var(--surface);
+            color: var(--text-primary);
+            font-family: 'Cairo', sans-serif;
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .item-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            transition: all var(--transition-base);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-size: var(--font-size-lg);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-badge {
+            display: inline-flex;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+        }
+
+        .badge-category {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-type {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .card-details {
+            margin-top: 0.75rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: var(--font-size-sm);
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .supplier-info {
+            background: var(--surface-hover);
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            margin-top: 0.5rem;
+            font-size: var(--font-size-xs);
+        }
+
+        .related-items {
+            margin-top: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .related-tag {
+            background: var(--surface-hover);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            justify-content: flex-end;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: var(--font-size-lg);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--radius-full);
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background: var(--surface-hover);
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        .form-label.required::after {
+            content: '*';
+            color: var(--danger);
+            margin-right: 0.25rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            background: var(--surface);
+            color: var(--text-primary);
+            font-family: 'Cairo', sans-serif;
+            font-size: var(--font-size-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+        }
+
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .parts-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .part-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .part-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .part-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .part-item label {
+            flex: 1;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+        }
+
+        .part-category {
+            font-size: var(--font-size-xs);
+            color: var(--text-muted);
+        }
+
+        .device-part-card {
+            background: var(--surface-hover);
+            border-radius: var(--radius-md);
+            padding: 0.75rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .device-part-name {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(4px);
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--surface);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            min-width: 280px;
+            padding: 12px 20px;
+            background: var(--surface);
+            color: var(--text-primary);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            border-right: 4px solid var(--primary);
+            animation: toastSlideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .toast.success { border-right-color: var(--success); }
+        .toast.error { border-right-color: var(--danger); }
+        .toast.warning { border-right-color: var(--warning); }
+
+        @keyframes toastSlideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .tabs {
+                flex-direction: column;
+            }
+            .tab-btn {
+                width: 100%;
+            }
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .inline-supplier-add {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .inline-supplier-add input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+
+        .text-small {
+            font-size: var(--font-size-xs);
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-boxes"></i></div>
+            <div class="logo-text">
+                <h1>نظام إدارة المخزون</h1>
+                <p>قطع الغيار والأجهزة - إحترافي متكامل</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="btn btn-primary" onclick="openAddItemModal()">
+                <i class="fas fa-plus"></i> إضافة قطعة
+            </button>
+            <button class="btn btn-success" onclick="openAddDeviceModal()">
+                <i class="fas fa-microchip"></i> إضافة جهاز
+            </button>
+            <button class="btn btn-secondary" onclick="openSuppliersModal()">
+                <i class="fas fa-truck"></i> الموردين
+            </button>
+            <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+                <i class="fas fa-arrow-left"></i> العودة للرئيسية
+            </button>
+        </div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>إجمالي القطع</h4>
+                <div class="stat-number" id="totalItems">0</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-microchip"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>إجمالي الأجهزة</h4>
+                <div class="stat-number" id="totalDevices">0</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-mobile-alt"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>إجمالي الموردين</h4>
+                <div class="stat-number" id="totalSuppliers">0</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-truck"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>القطع المرتبطة</h4>
+                <div class="stat-number" id="totalLinkedParts">0</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-link"></i></div>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="بحث في القطع والأجهزة والموردين... (اضغط Enter)" onkeypress="handleSearchKey(event)">
+        </div>
+        <div class="filter-bar">
+            <select class="filter-select" id="categoryFilter" onchange="filterItems()">
+                <option value="all">جميع الأقسام</option>
+                <option value="بطاريات">بطاريات</option>
+                <option value="صوتيات">صوتيات</option>
+                <option value="شاشات">شاشات</option>
+                <option value="هوسنجات">هوسنجات</option>
+                <option value="فريمات">فريمات</option>
+                <option value="كاميرات">كاميرات</option>
+                <option value="فلاتات">فلاتات</option>
+                <option value="اخري">اخري</option>
+            </select>
+            <select class="filter-select" id="supplierFilter" onchange="filterItems()">
+                <option value="all">جميع الموردين</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="resetFilters()">
+                <i class="fas fa-undo"></i> إعادة تعيين
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="refreshData()">
+                <i class="fas fa-sync-alt"></i> تحديث
+            </button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('items')">قطع الغيار</button>
+        <button class="tab-btn" onclick="switchTab('devices')">الأجهزة</button>
+    </div>
+
+    <div id="itemsTab" class="tab-content active">
+        <div class="items-grid" id="itemsGrid"></div>
+    </div>
+
+    <div id="devicesTab" class="tab-content">
+        <div class="items-grid" id="devicesGrid"></div>
+    </div>
+</div>
+
+<div class="modal" id="addItemModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">إضافة قطعة غيار جديدة</h3>
+            <button class="modal-close" onclick="closeModal('addItemModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="addItemForm">
+                <div class="form-group">
+                    <label class="form-label required">القسم</label>
+                    <select class="form-control" id="itemCategory" required>
+                        <option value="">اختر القسم</option>
+                        <option value="بطاريات">بطاريات</option>
+                        <option value="صوتيات">صوتيات</option>
+                        <option value="شاشات">شاشات</option>
+                        <option value="هوسنجات">هوسنجات</option>
+                        <option value="فريمات">فريمات</option>
+                        <option value="كاميرات">كاميرات</option>
+                        <option value="فلاتات">فلاتات</option>
+                        <option value="اخري">اخري</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">نوع القطعة</label>
+                    <input type="text" class="form-control" id="itemType" required placeholder="مثال: بطارية داخلية">
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">اسم القطعة</label>
+                    <input type="text" class="form-control" id="itemName" required placeholder="مثال: بطارية iPhone 13">
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">سعر الشراء</label>
+                    <input type="number" class="form-control" id="itemCostPrice" required placeholder="0.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">المورد</label>
+                    <select class="form-control" id="itemSupplier" required onchange="handleSupplierSelect('item')">
+                        <option value="">اختر المورد</option>
+                    </select>
+                    <div class="inline-supplier-add" id="itemSupplierAdd" style="display: none;">
+                        <input type="text" id="newSupplierName" placeholder="اسم المورد">
+                        <input type="text" id="newSupplierPhone" placeholder="رقم المورد">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="addNewSupplierAndUse('item')">إضافة</button>
+                    </div>
+                    <small class="text-small" style="color: var(--text-muted); display: block; margin-top: 0.25rem;">
+                        <i class="fas fa-info-circle"></i> لا يوجد مورد؟ اختر "إضافة مورد جديد" من القائمة
+                    </small>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addItemModal')">إلغاء</button>
+            <button class="btn btn-primary" onclick="submitAddItem()">إضافة القطعة</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="addDeviceModal">
+    <div class="modal-content" style="max-width: 700px;">
+        <div class="modal-header">
+            <h3 class="modal-title">إضافة جهاز جديد</h3>
+            <button class="modal-close" onclick="closeModal('addDeviceModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="addDeviceForm">
+                <div class="form-group">
+                    <label class="form-label required">اسم الجهاز</label>
+                    <input type="text" class="form-control" id="deviceName" required placeholder="مثال: iPhone 13 Pro">
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">نوع الجهاز</label>
+                    <input type="text" class="form-control" id="deviceType" required placeholder="مثال: هاتف محمول">
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">موديل الجهاز</label>
+                    <input type="text" class="form-control" id="deviceModel" required placeholder="مثال: A2483">
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">سعر الشراء</label>
+                    <input type="number" class="form-control" id="deviceCostPrice" required placeholder="0.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">المورد</label>
+                    <select class="form-control" id="deviceSupplier" required onchange="handleSupplierSelect('device')">
+                        <option value="">اختر المورد</option>
+                    </select>
+                    <div class="inline-supplier-add" id="deviceSupplierAdd" style="display: none;">
+                        <input type="text" id="deviceNewSupplierName" placeholder="اسم المورد">
+                        <input type="text" id="deviceNewSupplierPhone" placeholder="رقم المورد">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="addNewSupplierAndUse('device')">إضافة</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="deviceHasParts" onchange="togglePartsSelection()">
+                        <label>يحتوي الجهاز على قطع غيار</label>
+                    </div>
+                </div>
+                <div id="partsSelectionContainer" style="display: none;">
+                    <label class="form-label">قطع الغيار المرتبطة</label>
+                    <div class="parts-list" id="partsList"></div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addDeviceModal')">إلغاء</button>
+            <button class="btn btn-success" onclick="submitAddDevice()">إضافة الجهاز</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="deviceDetailsModal">
+    <div class="modal-content" style="max-width: 700px;">
+        <div class="modal-header">
+            <h3 class="modal-title">تفاصيل الجهاز</h3>
+            <button class="modal-close" onclick="closeModal('deviceDetailsModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="deviceDetailsBody"></div>
+    </div>
+</div>
+
+<div class="modal" id="suppliersModal">
+    <div class="modal-content" style="max-width: 800px;">
+        <div class="modal-header">
+            <h3 class="modal-title">إدارة الموردين</h3>
+            <button class="modal-close" onclick="closeModal('suppliersModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div style="margin-bottom: 1rem;">
+                <button class="btn btn-primary btn-sm" onclick="showAddSupplierForm()">
+                    <i class="fas fa-plus"></i> إضافة مورد جديد
+                </button>
+            </div>
+            <div id="addSupplierForm" style="display: none; margin-bottom: 1rem; padding: 1rem; background: var(--surface-hover); border-radius: var(--radius-md);">
+                <div class="form-group">
+                    <input type="text" class="form-control" id="supplierName" placeholder="اسم المورد">
+                </div>
+                <div class="form-group">
+                    <input type="text" class="form-control" id="supplierPhone" placeholder="رقم المورد">
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="addSupplier()">حفظ المورد</button>
+                <button class="btn btn-secondary btn-sm" onclick="hideAddSupplierForm()">إلغاء</button>
+            </div>
+            <div id="suppliersList"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="itemDetailsModal">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3 class="modal-title">تفاصيل القطعة</h3>
+            <button class="modal-close" onclick="closeModal('itemDetailsModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="itemDetailsBody"></div>
+    </div>
+</div>
+
+<div class="modal" id="sellItemModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">بيع قطعة غيار</h3>
+            <button class="modal-close" onclick="closeModal('sellItemModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="sellItemBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('sellItemModal')">إلغاء</button>
+            <button class="btn btn-success" onclick="confirmSell()">تأكيد البيع</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CONFIG = {
+        APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzocFxKu7A3DhfRPXwvvDTqIt2R0vdhGkoulO1JKZpS-RSNWNl6YCrDcckqMqvJZslC/exec'
+    };
+
+    let stockItems = [];
+    let devices = [];
+    let suppliers = [];
+    let devicePartsLinks = [];
+    let currentSearchQuery = '';
+    let currentCategoryFilter = 'all';
+    let currentSupplierFilter = 'all';
+    let currentSellItemId = null;
+
+    // ==================== HELPER FUNCTIONS ====================
+    function normalizeText(text) {
+        if (!text) return '';
+        return String(text)
+            .toLowerCase()
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ة/g, 'ه')
+            .replace(/ى/g, 'ي')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function deepSearch(obj, query) {
+        if (!query) return true;
+        try {
+            return Object.values(obj).some(val => {
+                if (val === undefined || val === null) return false;
+                return normalizeText(String(val)).includes(query);
+            });
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const icon = document.createElement('i');
+        icon.className = type === 'success' ? 'fas fa-check-circle' : 
+                        type === 'error' ? 'fas fa-exclamation-circle' : 
+                        type === 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-info-circle';
+        const text = document.createElement('span');
+        text.textContent = message;
+        toast.appendChild(icon);
+        toast.appendChild(text);
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.animation = 'toastSlideIn 0.3s reverse';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function showLoading() { document.getElementById('loadingOverlay').classList.add('active'); }
+    function hideLoading() { document.getElementById('loadingOverlay').classList.remove('active'); }
+    function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+    function openModal(modalId) { document.getElementById(modalId).classList.add('active'); }
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const currentTheme = html.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', newTheme);
+        const icon = document.querySelector('#themeToggle i');
+        if (icon) icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        localStorage.setItem('theme', newTheme);
+    }
+
+    function checkTheme() {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const icon = document.querySelector('#themeToggle i');
+            if (icon) icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+    }
+
+    // ==================== API & DATA ====================
+    async function apiCall(action, payload = {}) {
+        try {
+            const formData = new FormData();
+            formData.append('action', action);
+            formData.append('payload', JSON.stringify(payload));
+            const response = await fetch(CONFIG.APPS_SCRIPT_URL, { method: 'POST', body: formData });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error(`API Error (${action}):`, error);
+            showToast(error.message || 'حدث خطأ في الاتصال', 'error');
+            return { success: false, error: error.message };
+        }
+    }
+
+    async function loadSuppliers() {
+        const result = await apiCall('GET_SUPPLIERS');
+        if (result.success && result.data) {
+            suppliers = result.data;
+            updateSupplierDropdowns();
+            updateStats();
+            renderSuppliersList();
+            return true;
+        }
+        return false;
+    }
+
+    function updateSupplierDropdowns() {
+        const itemSupplierSelect = document.getElementById('itemSupplier');
+        const deviceSupplierSelect = document.getElementById('deviceSupplier');
+        const supplierFilter = document.getElementById('supplierFilter');
+        
+        if (itemSupplierSelect) {
+            const currentValue = itemSupplierSelect.value;
+            itemSupplierSelect.innerHTML = '<option value="">اختر المورد</option><option value="__NEW__">+ إضافة مورد جديد</option>';
+            suppliers.forEach(supplier => {
+                itemSupplierSelect.innerHTML += `<option value="${supplier.ID}" data-name="${supplier.Name}" data-phone="${supplier.Phone}">${supplier.Name} - ${supplier.Phone}</option>`;
+            });
+            if (currentValue && currentValue !== '__NEW__') itemSupplierSelect.value = currentValue;
+        }
+        
+        if (deviceSupplierSelect) {
+            const currentValue = deviceSupplierSelect.value;
+            deviceSupplierSelect.innerHTML = '<option value="">اختر المورد</option><option value="__NEW__">+ إضافة مورد جديد</option>';
+            suppliers.forEach(supplier => {
+                deviceSupplierSelect.innerHTML += `<option value="${supplier.ID}" data-name="${supplier.Name}" data-phone="${supplier.Phone}">${supplier.Name} - ${supplier.Phone}</option>`;
+            });
+            if (currentValue && currentValue !== '__NEW__') deviceSupplierSelect.value = currentValue;
+        }
+        
+        if (supplierFilter) {
+            const currentFilter = supplierFilter.value;
+            supplierFilter.innerHTML = '<option value="all">جميع الموردين</option>';
+            suppliers.forEach(supplier => {
+                supplierFilter.innerHTML += `<option value="${supplier.ID}">${supplier.Name}</option>`;
+            });
+            if (currentFilter && currentFilter !== 'all') supplierFilter.value = currentFilter;
+        }
+    }
+
+    function handleSupplierSelect(type) {
+        const select = document.getElementById(`${type}Supplier`);
+        const addDiv = document.getElementById(`${type}SupplierAdd`);
+        if (select.value === '__NEW__') {
+            addDiv.style.display = 'flex';
+            select.value = '';
+        } else {
+            addDiv.style.display = 'none';
+        }
+    }
+
+    async function addNewSupplierAndUse(type) {
+        const nameInput = document.getElementById(type === 'item' ? 'newSupplierName' : 'deviceNewSupplierName');
+        const phoneInput = document.getElementById(type === 'item' ? 'newSupplierPhone' : 'deviceNewSupplierPhone');
+        const name = nameInput.value.trim();
+        const phone = phoneInput.value.trim();
+        if (!name || !phone) { showToast('الرجاء إدخال اسم ورقم المورد', 'warning'); return; }
+        showLoading();
+        const result = await apiCall('ADD_SUPPLIER', { name, phone });
+        hideLoading();
+        if (result.success && result.data) {
+            showToast('تم إضافة المورد بنجاح', 'success');
+            await loadSuppliers();
+            const select = document.getElementById(`${type}Supplier`);
+            setTimeout(() => { select.value = result.data.ID; }, 100);
+            nameInput.value = '';
+            phoneInput.value = '';
+            document.getElementById(`${type}SupplierAdd`).style.display = 'none';
+        } else {
+            showToast(result.error || 'فشل إضافة المورد', 'error');
+        }
+    }
+
+    async function addSupplier() {
+        const name = document.getElementById('supplierName').value.trim();
+        const phone = document.getElementById('supplierPhone').value.trim();
+        if (!name || !phone) { showToast('الرجاء إدخال اسم ورقم المورد', 'warning'); return; }
+        showLoading();
+        const result = await apiCall('ADD_SUPPLIER', { name, phone });
+        hideLoading();
+        if (result.success) {
+            showToast('تم إضافة المورد بنجاح', 'success');
+            await loadSuppliers();
+            document.getElementById('supplierName').value = '';
+            document.getElementById('supplierPhone').value = '';
+            hideAddSupplierForm();
+        } else {
+            showToast(result.error || 'فشل إضافة المورد', 'error');
+        }
+    }
+
+    function showAddSupplierForm() { document.getElementById('addSupplierForm').style.display = 'block'; }
+    function hideAddSupplierForm() { document.getElementById('addSupplierForm').style.display = 'none'; }
+    function openSuppliersModal() { renderSuppliersList(); openModal('suppliersModal'); }
+
+    function renderSuppliersList() {
+        const container = document.getElementById('suppliersList');
+        if (!container) return;
+        if (suppliers.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-truck"></i><p>لا يوجد موردين</p></div>'; return; }
+        container.innerHTML = `<div class="items-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">${suppliers.map(supplier => `
+            <div class="item-card" style="cursor: default;">
+                <div class="card-header"><h4 class="card-title">${escapeHtml(supplier.Name)}</h4></div>
+                <div class="card-details">
+                    <div class="detail-row"><span class="detail-label"><i class="fas fa-phone"></i> رقم الهاتف</span><span class="detail-value">${escapeHtml(supplier.Phone)}</span></div>
+                    <div class="detail-row"><span class="detail-label"><i class="fas fa-calendar"></i> تاريخ الإضافة</span><span class="detail-value">${formatDate(supplier.Date)}</span></div>
+                </div>
+            </div>`).join('')}</div>`;
+    }
+
+    async function loadItems() {
+        const result = await apiCall('GET_ITEMS');
+        if (result.success && result.data) { stockItems = result.data; updateStats(); renderItems(); return true; }
+        return false;
+    }
+
+    async function submitAddItem() {
+        const category = document.getElementById('itemCategory').value;
+        const type = document.getElementById('itemType').value.trim();
+        const name = document.getElementById('itemName').value.trim();
+        const costPrice = document.getElementById('itemCostPrice').value;
+        const supplierId = document.getElementById('itemSupplier').value;
+        if (!category || !type || !name || !costPrice || !supplierId) { showToast('الرجاء ملء جميع الحقول المطلوبة', 'warning'); return; }
+        const supplier = suppliers.find(s => s.ID === supplierId);
+        if (!supplier) { showToast('الرجاء اختيار مورد صالح', 'warning'); return; }
+        showLoading();
+        const result = await apiCall('ADD_ITEM', { category, type, name, costPrice: parseFloat(costPrice), supplierId, supplierName: supplier.Name, supplierPhone: supplier.Phone });
+        hideLoading();
+        if (result.success) {
+            showToast('تم إضافة القطعة بنجاح', 'success');
+            closeModal('addItemModal');
+            document.getElementById('addItemForm').reset();
+            await loadItems();
+            await loadDevicePartsLinks();
+        } else {
+            showToast(result.error || 'فشل إضافة القطعة', 'error');
+        }
+    }
+
+    // PROFESSIONAL SEARCH SYSTEM (Ctrl+F like)
+    function handleSearchKey(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSearch();
+        }
+    }
+
+    function handleSearch() {
+        currentSearchQuery = document.getElementById('searchInput').value;
+        renderItems();
+        renderDevices();
+    }
+
+    function renderItems() {
+        const container = document.getElementById('itemsGrid');
+        if (!container) return;
+        let filteredItems = [...stockItems];
+        
+        if (currentSearchQuery && currentSearchQuery.trim() !== '') {
+            const query = normalizeText(currentSearchQuery);
+            filteredItems = filteredItems.filter(item => deepSearch(item, query));
+        }
+        
+        if (currentCategoryFilter !== 'all') filteredItems = filteredItems.filter(item => item.Category === currentCategoryFilter);
+        if (currentSupplierFilter !== 'all') filteredItems = filteredItems.filter(item => item.SupplierID === currentSupplierFilter);
+        
+        if (filteredItems.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-box-open"></i><p>لا توجد قطع غيار تطابق البحث</p></div>'; return; }
+        
+        container.innerHTML = filteredItems.map(item => {
+            const linkedDevices = devicePartsLinks.filter(link => link.ItemID === item.ID).map(link => devices.find(d => d.ID === link.DeviceID)).filter(d => d);
+            return `<div class="item-card" onclick="showItemDetails('${item.ID}')"><div class="card-header"><h4 class="card-title">${escapeHtml(item.Name)}</h4><div><span class="card-badge badge-category">${escapeHtml(item.Category || 'غير محدد')}</span></div></div><div class="card-details"><div class="detail-row"><span class="detail-label">النوع</span><span class="detail-value">${escapeHtml(item.Type || 'غير محدد')}</span></div><div class="detail-row"><span class="detail-label">سعر الشراء</span><span class="detail-value">${parseFloat(item.CostPrice || 0).toFixed(2)} جنيه</span></div><div class="detail-row"><span class="detail-label">الحالة</span><span class="detail-value ${item.Status === 'active' ? 'text-success' : 'text-danger'}">${item.Status === 'active' ? 'متوفر' : 'غير متوفر'}</span></div></div><div class="supplier-info"><i class="fas fa-truck"></i> ${escapeHtml(item.SupplierName || 'غير محدد')} | ${escapeHtml(item.SupplierPhone || '')}</div>${linkedDevices.length > 0 ? `<div class="related-items"><span class="detail-label">مرتبط بـ:</span>${linkedDevices.map(device => `<span class="related-tag"><i class="fas fa-mobile-alt"></i> ${escapeHtml(device.Name)}</span>`).join('')}</div>` : ''}<div class="card-actions" onclick="event.stopPropagation()"><button class="btn btn-secondary btn-icon btn-sm" onclick="editItem('${item.ID}')" title="تعديل"><i class="fas fa-edit"></i></button><button class="btn btn-success btn-icon btn-sm" onclick="openSellModal('${item.ID}')" title="بيع"><i class="fas fa-dollar-sign"></i></button></div></div>`;
+        }).join('');
+    }
+
+    async function loadDevices() {
+        const result = await apiCall('GET_DEVICES_STOCK');
+        if (result.success && result.data) { devices = result.data; updateStats(); renderDevices(); return true; }
+        return false;
+    }
+
+    async function loadDevicePartsLinks() {
+        const result = await apiCall('GET_DEVICE_PARTS');
+        if (result.success && result.data) { devicePartsLinks = result.data; renderItems(); renderDevices(); updateStats(); return true; }
+        return false;
+    }
+
+    function togglePartsSelection() {
+        const container = document.getElementById('partsSelectionContainer');
+        const checkbox = document.getElementById('deviceHasParts');
+        container.style.display = checkbox.checked ? 'block' : 'none';
+        if (checkbox.checked) renderPartsList();
+    }
+
+    function renderPartsList() {
+        const container = document.getElementById('partsList');
+        if (!container) return;
+        if (stockItems.length === 0) { container.innerHTML = '<div class="empty-state"><p>لا توجد قطع غيار متاحة</p></div>'; return; }
+        container.innerHTML = stockItems.map(item => `<div class="part-item"><input type="checkbox" id="part_${item.ID}" value="${item.ID}"><label for="part_${item.ID}"><strong>${escapeHtml(item.Name)}</strong><div class="part-category">${escapeHtml(item.Category)} - ${escapeHtml(item.Type)}</div></label></div>`).join('');
+    }
+
+    function getSelectedParts() {
+        const checkboxes = document.querySelectorAll('#partsList input[type="checkbox"]:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    async function submitAddDevice() {
+        const name = document.getElementById('deviceName').value.trim();
+        const type = document.getElementById('deviceType').value.trim();
+        const model = document.getElementById('deviceModel').value.trim();
+        const costPrice = document.getElementById('deviceCostPrice').value;
+        const supplierId = document.getElementById('deviceSupplier').value;
+        const hasParts = document.getElementById('deviceHasParts').checked;
+        if (!name || !type || !model || !costPrice || !supplierId) { showToast('الرجاء ملء جميع الحقول المطلوبة', 'warning'); return; }
+        const supplier = suppliers.find(s => s.ID === supplierId);
+        if (!supplier) { showToast('الرجاء اختيار مورد صالح', 'warning'); return; }
+        const parts = hasParts ? getSelectedParts() : [];
+        showLoading();
+        const deviceResult = await apiCall('ADD_DEVICE', { name, type, model, costPrice: parseFloat(costPrice), supplierId, supplierName: supplier.Name, supplierPhone: supplier.Phone, parts });
+        hideLoading();
+        if (deviceResult.success) {
+            showToast('تم إضافة الجهاز بنجاح', 'success');
+            closeModal('addDeviceModal');
+            document.getElementById('addDeviceForm').reset();
+            document.getElementById('partsSelectionContainer').style.display = 'none';
+            await loadDevices();
+            await loadDevicePartsLinks();
+        } else {
+            showToast(deviceResult.error || 'فشل إضافة الجهاز', 'error');
+        }
+    }
+
+    function renderDevices() {
+        const container = document.getElementById('devicesGrid');
+        if (!container) return;
+        let filteredDevices = [...devices];
+        
+        if (currentSearchQuery && currentSearchQuery.trim() !== '') {
+            const query = normalizeText(currentSearchQuery);
+            filteredDevices = filteredDevices.filter(device => deepSearch(device, query));
+        }
+        
+        if (currentSupplierFilter !== 'all') filteredDevices = filteredDevices.filter(device => device.SupplierID === currentSupplierFilter);
+        
+        if (filteredDevices.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-microchip"></i><p>لا توجد أجهزة تطابق البحث</p></div>'; return; }
+        
+        container.innerHTML = filteredDevices.map(device => {
+            const linkedParts = devicePartsLinks.filter(link => link.DeviceID === device.ID).map(link => stockItems.find(item => item.ID === link.ItemID)).filter(item => item);
+            return `<div class="item-card" onclick="showDeviceDetails('${device.ID}')"><div class="card-header"><h4 class="card-title">${escapeHtml(device.Name)}</h4><span class="card-badge badge-type">${linkedParts.length} قطع</span></div><div class="card-details"><div class="detail-row"><span class="detail-label">النوع</span><span class="detail-value">${escapeHtml(device.Type || 'غير محدد')}</span></div><div class="detail-row"><span class="detail-label">الموديل</span><span class="detail-value">${escapeHtml(device.Model || 'غير محدد')}</span></div><div class="detail-row"><span class="detail-label">سعر الشراء</span><span class="detail-value">${parseFloat(device.CostPrice || 0).toFixed(2)} جنيه</span></div></div><div class="supplier-info"><i class="fas fa-truck"></i> ${escapeHtml(device.SupplierName || 'غير محدد')} | ${escapeHtml(device.SupplierPhone || '')}</div>${linkedParts.length > 0 ? `<div class="related-items"><span class="detail-label">قطع الغيار:</span>${linkedParts.slice(0, 3).map(part => `<span class="related-tag"><i class="fas fa-microchip"></i> ${escapeHtml(part.Name)}</span>`).join('')}${linkedParts.length > 3 ? `<span class="related-tag">+${linkedParts.length - 3}</span>` : ''}</div>` : ''}<div class="card-actions" onclick="event.stopPropagation()"><button class="btn btn-secondary btn-icon btn-sm" onclick="editDevice('${device.ID}')" title="تعديل"><i class="fas fa-edit"></i></button></div></div>`;
+        }).join('');
+    }
+
+    function showDeviceDetails(deviceId) {
+        const device = devices.find(d => d.ID === deviceId);
+        if (!device) return;
+        const linkedParts = devicePartsLinks.filter(link => link.DeviceID === device.ID).map(link => stockItems.find(item => item.ID === link.ItemID)).filter(item => item);
+        const modalBody = document.getElementById('deviceDetailsBody');
+        modalBody.innerHTML = `<div class="device-details-card">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary-light), var(--primary)); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;"><i class="fas fa-mobile-alt"></i></div>
+                <div><h3 style="font-size: var(--font-size-xl);">${escapeHtml(device.Name)}</h3><p class="text-small" style="color: var(--text-muted);">${escapeHtml(device.Model)}</p></div>
+            </div>
+            <h4 style="margin-bottom: 1rem;">قطع الغيار المرتبطة</h4>
+            <div id="devicePartsContainer">${linkedParts.length === 0 ? '<p class="text-small">لا توجد قطع غيار مرتبطة بهذا الجهاز</p>' : linkedParts.map(part => `
+                <div class="device-part-card" id="partCard_${part.ID}">
+                    <div class="device-part-name">${escapeHtml(part.Name)}</div>
+                    <div class="part-extra-details" id="partExtra_${part.ID}" style="display: none; margin-top: 0.5rem;">
+                        <div class="detail-row"><span class="detail-label">القسم</span><span>${escapeHtml(part.Category)}</span></div>
+                        <div class="detail-row"><span class="detail-label">النوع</span><span>${escapeHtml(part.Type)}</span></div>
+                        <div class="detail-row"><span class="detail-label">سعر الشراء</span><span>${parseFloat(part.CostPrice || 0).toFixed(2)} جنيه</span></div>
+                        <div class="supplier-info" style="margin-top: 0.5rem;"><i class="fas fa-truck"></i> ${escapeHtml(part.SupplierName)} | ${escapeHtml(part.SupplierPhone)}</div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" style="margin-top: 0.5rem;" onclick="togglePartDetails('${part.ID}')">عرض تفاصيل القطع</button>
+                </div>
+            `).join('')}</div>
+        </div>`;
+        openModal('deviceDetailsModal');
+    }
+
+    function togglePartDetails(partId) {
+        const detailsDiv = document.getElementById(`partExtra_${partId}`);
+        if (detailsDiv) {
+            const isVisible = detailsDiv.style.display === 'block';
+            detailsDiv.style.display = isVisible ? 'none' : 'block';
+            const btn = document.querySelector(`#partCard_${partId} button`);
+            if (btn) btn.textContent = isVisible ? 'عرض تفاصيل القطع' : 'إخفاء التفاصيل';
+        }
+    }
+
+    function showItemDetails(itemId) {
+        const item = stockItems.find(i => i.ID === itemId);
+        if (!item) return;
+        renderItemDetailsModal(item);
+    }
+
+    function renderItemDetailsModal(item) {
+        const linkedDevices = devicePartsLinks.filter(link => link.ItemID === item.ID).map(link => devices.find(d => d.ID === link.DeviceID)).filter(d => d);
+        const modalBody = document.getElementById('itemDetailsBody');
+        modalBody.innerHTML = `
+            <div class="device-details-card">
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: var(--font-size-xl);">${escapeHtml(item.Name)}</h3>
+                </div>
+                <div class="device-details-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div class="device-detail-item" style="background: var(--surface-hover); padding: 0.75rem; border-radius: var(--radius-md);">
+                        <div class="device-detail-label" style="font-size: var(--font-size-xs); color: var(--text-muted);">النوع</div>
+                        <div class="device-detail-value" style="font-weight: 600;">${escapeHtml(item.Type || 'غير محدد')}</div>
+                    </div>
+                    <div class="device-detail-item" style="background: var(--surface-hover); padding: 0.75rem; border-radius: var(--radius-md);">
+                        <div class="device-detail-label" style="font-size: var(--font-size-xs); color: var(--text-muted);">القسم</div>
+                        <div class="device-detail-value" style="font-weight: 600;">${escapeHtml(item.Category || 'غير محدد')}</div>
+                    </div>
+                    <div class="device-detail-item" style="background: var(--surface-hover); padding: 0.75rem; border-radius: var(--radius-md);">
+                        <div class="device-detail-label" style="font-size: var(--font-size-xs); color: var(--text-muted);">سعر الشراء</div>
+                        <div class="device-detail-value" style="font-weight: 600;">${parseFloat(item.CostPrice || 0).toFixed(2)} جنيه</div>
+                    </div>
+                    <div class="device-detail-item" style="background: var(--surface-hover); padding: 0.75rem; border-radius: var(--radius-md);">
+                        <div class="device-detail-label" style="font-size: var(--font-size-xs); color: var(--text-muted);">المورد</div>
+                        <div class="device-detail-value" style="font-weight: 600;">${escapeHtml(item.SupplierName)}<br><small>${escapeHtml(item.SupplierPhone)}</small></div>
+                    </div>
+                </div>
+                <h4 style="margin-bottom: 1rem;">الأجهزة المرتبطة</h4>
+                <div class="device-parts-list">${linkedDevices.length === 0 ? '<p class="text-small">لا توجد أجهزة مرتبطة بهذه القطعة</p>' : linkedDevices.map(device => `<div class="device-part-card"><div class="device-part-name">${escapeHtml(device.Name)}</div><div class="detail-row" style="margin-top: 0.5rem;"><span class="detail-label">النوع</span><span>${escapeHtml(device.Type)}</span></div><div class="detail-row"><span class="detail-label">الموديل</span><span>${escapeHtml(device.Model)}</span></div></div>`).join('')}</div>
+            </div>
+        `;
+        openModal('itemDetailsModal');
+    }
+
+    function openSellModal(itemId) {
+        const item = stockItems.find(i => i.ID === itemId);
+        if (!item) return;
+        currentSellItemId = itemId;
+        const modalBody = document.getElementById('sellItemBody');
+        modalBody.innerHTML = `
+            <div class="form-group">
+                <label class="form-label">اسم القطعة</label>
+                <input type="text" class="form-control" value="${escapeHtml(item.Name)}" disabled>
+            </div>
+            <div class="form-group">
+                <label class="form-label">سعر الشراء</label>
+                <input type="text" class="form-control" id="sellCostPrice" value="${parseFloat(item.CostPrice || 0).toFixed(2)}" readonly>
+            </div>
+            <div class="form-group">
+                <label class="form-label required">سعر البيع</label>
+                <input type="number" class="form-control" id="sellPriceInput" placeholder="سعر البيع" step="0.01" oninput="calculateProfit()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">الربح</label>
+                <input type="text" class="form-control" id="profitDisplay" readonly value="0.00">
+            </div>
+        `;
+        openModal('sellItemModal');
+    }
+
+    function calculateProfit() {
+        const costPrice = parseFloat(document.getElementById('sellCostPrice').value) || 0;
+        const sellPrice = parseFloat(document.getElementById('sellPriceInput').value) || 0;
+        const profit = sellPrice - costPrice;
+        document.getElementById('profitDisplay').value = profit.toFixed(2);
+    }
+
+    async function confirmSell() {
+        if (!currentSellItemId) return;
+        const sellPrice = parseFloat(document.getElementById('sellPriceInput').value);
+        if (isNaN(sellPrice) || sellPrice <= 0) {
+            showToast('الرجاء إدخال سعر بيع صحيح', 'warning');
+            return;
+        }
+        const item = stockItems.find(i => i.ID === currentSellItemId);
+        if (!item) return;
+        const profit = sellPrice - (parseFloat(item.CostPrice) || 0);
+        showLoading();
+        const result = await apiCall('SELL_ITEM', { itemId: currentSellItemId, sellPrice: sellPrice, profit: profit });
+        hideLoading();
+        if (result.success) {
+            showToast(`تم بيع القطعة بنجاح. الربح: ${profit.toFixed(2)} جنيه`, 'success');
+            closeModal('sellItemModal');
+            await loadItems();
+            await loadDevicePartsLinks();
+            currentSellItemId = null;
+        } else {
+            showToast(result.error || 'فشل عملية البيع', 'error');
+        }
+    }
+
+    function filterItems() { currentCategoryFilter = document.getElementById('categoryFilter').value; currentSupplierFilter = document.getElementById('supplierFilter').value; renderItems(); renderDevices(); }
+    function resetFilters() { currentSearchQuery = ''; currentCategoryFilter = 'all'; currentSupplierFilter = 'all'; document.getElementById('searchInput').value = ''; document.getElementById('categoryFilter').value = 'all'; document.getElementById('supplierFilter').value = 'all'; renderItems(); renderDevices(); }
+    function switchTab(tab) { const itemsTab = document.getElementById('itemsTab'); const devicesTab = document.getElementById('devicesTab'); const tabs = document.querySelectorAll('.tab-btn'); if (tab === 'items') { itemsTab.classList.add('active'); devicesTab.classList.remove('active'); tabs[0].classList.add('active'); tabs[1].classList.remove('active'); renderItems(); } else { itemsTab.classList.remove('active'); devicesTab.classList.add('active'); tabs[0].classList.remove('active'); tabs[1].classList.add('active'); renderDevices(); } }
+    function openAddItemModal() { if (suppliers.length === 0) { showToast('الرجاء إضافة مورد أولاً', 'warning'); openSuppliersModal(); return; } document.getElementById('addItemForm').reset(); updateSupplierDropdowns(); openModal('addItemModal'); }
+    function openAddDeviceModal() { if (suppliers.length === 0) { showToast('الرجاء إضافة مورد أولاً', 'warning'); openSuppliersModal(); return; } document.getElementById('addDeviceForm').reset(); document.getElementById('partsSelectionContainer').style.display = 'none'; document.getElementById('deviceHasParts').checked = false; updateSupplierDropdowns(); if (stockItems.length > 0) renderPartsList(); openModal('addDeviceModal'); }
+    function updateStats() { document.getElementById('totalItems').textContent = stockItems.length; document.getElementById('totalDevices').textContent = devices.length; document.getElementById('totalSuppliers').textContent = suppliers.length; document.getElementById('totalLinkedParts').textContent = devicePartsLinks.length; }
+    async function refreshData() { showLoading(); await loadSuppliers(); await loadItems(); await loadDevices(); await loadDevicePartsLinks(); hideLoading(); showToast('تم تحديث البيانات', 'success'); }
+    function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+    function formatDate(dateString) { if (!dateString) return 'غير محدد'; try { const date = new Date(dateString); return date.toLocaleDateString('ar-EG'); } catch { return dateString; } }
+    function editItem(itemId) { showToast('ميزة التعديل قيد التطوير', 'info'); }
+    function editDevice(deviceId) { showToast('ميزة التعديل قيد التطوير', 'info'); }
+
+    async function init() { checkTheme(); showLoading(); await loadSuppliers(); await loadItems(); await loadDevices(); await loadDevicePartsLinks(); hideLoading(); }
+    init();
+</script>
+</body>
+</html>
